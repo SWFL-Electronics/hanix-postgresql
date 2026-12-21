@@ -90,6 +90,7 @@ in {
       enable = true;
       package = settings.package;
       dataDir = "${settings.dataPath}/data";
+      initdbArgs = [ "--allow-group-access" ];
       ensureDatabases = roleNames;
       ensureUsers = map (role: {
         name = role.name;

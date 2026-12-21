@@ -59,6 +59,7 @@
         test -x ${package}/bin/pg_dump
         test '${package.version}' = 17.5
         test '${toString testSystem.config.services.postgresql.enable}' = 1
+        test '${toString (builtins.elem "--allow-group-access" testSystem.config.services.postgresql.initdbArgs)}' = 1
         test '${toString (builtins.length testSystem.config.systemd.services.postgresql.wantedBy)}' = 0
         test '${toString (nixpkgs.lib.strings.hasInfix "X-RestartIfChanged=false" testSystem.config.systemd.units."postgresql.service".text)}' = 1
         test '${testSystem.config.services.postgresql.dataDir}' = '${storagePath}/data'
