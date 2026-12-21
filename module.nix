@@ -118,6 +118,8 @@ in {
       wantedBy = lib.mkForce [ ];
       postStart = lib.mkAfter roleSetup;
       restartIfChanged = false;
+      serviceConfig.TimeoutStartSec = 300;
+      serviceConfig.TimeoutStopSec = 300;
     };
     networking.firewall.interfaces.${settings.interface}.allowedTCPPorts = [ 5432 ];
   };

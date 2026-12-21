@@ -48,8 +48,8 @@
         port = 5432;
         readiness = "tcp";
         readinessPath = "/";
-        startupTimeout = 120;
-        shutdownTimeout = 120;
+        startupTimeout = 300;
+        shutdownTimeout = 300;
         resources = { cpuShares = 200; memoryBytes = 1073741824; diskBytes = 8589934592; };
         dependencies = [ ];
         storage = [ storagePath ];
@@ -60,6 +60,8 @@
         test '${package.version}' = 17.5
         test '${toString testSystem.config.services.postgresql.enable}' = 1
         test '${toString (builtins.elem "--allow-group-access" testSystem.config.services.postgresql.initdbArgs)}' = 1
+        test '${toString testSystem.config.systemd.services.postgresql.serviceConfig.TimeoutStartSec}' = 300
+        test '${toString testSystem.config.systemd.services.postgresql.serviceConfig.TimeoutStopSec}' = 300
         test '${toString (builtins.length testSystem.config.systemd.services.postgresql.wantedBy)}' = 0
         test '${toString (nixpkgs.lib.strings.hasInfix "X-RestartIfChanged=false" testSystem.config.systemd.units."postgresql.service".text)}' = 1
         test '${testSystem.config.services.postgresql.dataDir}' = '${storagePath}/data'
