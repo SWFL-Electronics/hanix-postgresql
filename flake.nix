@@ -15,13 +15,13 @@
           ({ lib, ... }: {
             options.services.hanix.hanixapp.postgresql = {
               enabled = lib.mkOption { type = lib.types.bool; default = false; };
-              package = lib.mkOption { type = lib.types.package; default = package; };
               storage = lib.mkOption { type = lib.types.listOf lib.types.str; default = [ storagePath ]; };
             };
             config = {
               system.stateVersion = "24.11";
               services.hanix.hanixapp.postgresql = {
                 enabled = true;
+                package = package;
                 allowedClients = [ "192.0.2.10/32" ];
                 listenAddresses = [ "127.0.0.1" "192.0.2.20" ];
                 roles = [ { name = "acceptance"; passwordFile = "/run/secrets/acceptance"; } ];

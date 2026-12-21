@@ -17,6 +17,10 @@ let
   '') settings.roles;
 in {
   options.services.hanix.hanixapp.postgresql = {
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = null;
+    };
     dataPath = lib.mkOption {
       type = lib.types.str;
       default = "/srv/hanix/apps/postgresql";
