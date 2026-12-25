@@ -11,6 +11,7 @@ let
       exit 1
     fi
     {
+      printf '%s\n' "SET log_min_error_statement TO 'panic';"
       printf '%s\n' "\\set role_password $password"
       printf '%s\n' "SELECT 'CREATE ROLE ${role.name} LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${role.name}')"
       printf '%s\n' '\gexec'

@@ -65,6 +65,7 @@
         test '${toString (builtins.length testSystem.config.systemd.services.postgresql.wantedBy)}' = 0
         test '${toString (builtins.length testSystem.config.systemd.targets.postgresql.wantedBy)}' = 0
         test '${toString (nixpkgs.lib.strings.hasInfix "CREATE ROLE acceptance LOGIN" testSystem.config.systemd.services.postgresql.postStart)}' = 1
+        test '${toString (nixpkgs.lib.strings.hasInfix "SET log_min_error_statement TO 'panic'" testSystem.config.systemd.services.postgresql.postStart)}' = 1
         test '${toString (nixpkgs.lib.strings.hasInfix "X-RestartIfChanged=false" testSystem.config.systemd.units."postgresql.service".text)}' = 1
         test '${testSystem.config.services.postgresql.dataDir}' = '${storagePath}/data'
         test '${toString (builtins.elem 5432 testSystem.config.networking.firewall.interfaces.eth0.allowedTCPPorts)}' = 1
