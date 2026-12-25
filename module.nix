@@ -12,6 +12,8 @@ let
     fi
     {
       printf '%s\n' "\\set role_password $password"
+      printf '%s\n' "SELECT 'CREATE ROLE ${role.name} LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${role.name}')"
+      printf '%s\n' '\gexec'
       printf '%s\n' "ALTER ROLE ${role.name} PASSWORD :'role_password';"
     } | ${settings.package}/bin/psql --no-psqlrc --set=ON_ERROR_STOP=1 --dbname=postgres
   '') settings.roles;
@@ -121,6 +123,7 @@ in {
       serviceConfig.TimeoutStartSec = 900;
       serviceConfig.TimeoutStopSec = 900;
     };
+    systemd.targets.postgresql.wantedBy = lib.mkForce [ ];
     networking.firewall.interfaces.${settings.interface}.allowedTCPPorts = [ 5432 ];
   };
 }
