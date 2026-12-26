@@ -39,7 +39,7 @@
         schemaVersion = 1;
         appId = "hanix.postgresql";
         instanceId = "postgresql";
-        version = package.version;
+        version = "${package.version}-hanix-2";
         systems = [ system ];
         capabilities = { storage = true; sso = false; web = false; vip = false; };
         module = self.nixosModules.default;
