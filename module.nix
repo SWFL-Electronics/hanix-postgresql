@@ -3,6 +3,7 @@
 let
   settings = config.services.hanix.hanixapp.postgresql;
   roleNames = map (role: role.name) settings.roles;
+  databaseNames = map (database: database.name) settings.databases;
   hostRules = lib.concatMapStringsSep "\n" (client: "host all all ${client} scram-sha-256") settings.allowedClients;
   roleSetup = lib.concatMapStringsSep "\n" (role: ''
     password="$(${pkgs.coreutils}/bin/cat ${lib.escapeShellArg role.passwordFile})"
@@ -18,6 +19,14 @@ let
       printf '%s\n' "ALTER ROLE ${role.name} PASSWORD :'role_password';"
     } | ${settings.package}/bin/psql --no-psqlrc --set=ON_ERROR_STOP=1 --dbname=postgres
   '') settings.roles;
+  databaseSetup = lib.concatMapStringsSep "\n" (database: ''
+    ${settings.package}/bin/psql --no-psqlrc --set=ON_ERROR_STOP=1 --dbname=postgres <<'SQL'
+    SELECT 'CREATE DATABASE ${database.name} OWNER ${database.owner}'
+    WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = '${database.name}')
+    \gexec
+    ALTER DATABASE ${database.name} OWNER TO ${database.owner};
+    SQL
+  '') settings.databases;
 in {
   options.services.hanix.hanixapp.postgresql = {
     package = lib.mkOption {
@@ -55,6 +64,16 @@ in {
       default = [ ];
       description = "Least-privilege database roles and runtime SOPS password paths.";
     };
+    databases = lib.mkOption {
+      type = lib.types.listOf (lib.types.submodule {
+        options = {
+          name = lib.mkOption { type = lib.types.strMatching "[a-z][a-z0-9_]*"; };
+          owner = lib.mkOption { type = lib.types.strMatching "[a-z][a-z0-9_]*"; };
+        };
+      });
+      default = [ ];
+      description = "Databases created idempotently and owned by their named application roles.";
+    };
   };
 
   config = lib.mkIf settings.enabled {
@@ -74,6 +93,14 @@ in {
       {
         assertion = builtins.length roleNames == builtins.length (lib.unique roleNames);
         message = "PostgreSQL role names must be unique";
+      }
+      {
+        assertion = builtins.length databaseNames == builtins.length (lib.unique databaseNames);
+        message = "PostgreSQL database names must be unique";
+      }
+      {
+        assertion = builtins.all (database: builtins.elem database.owner roleNames) settings.databases;
+        message = "each PostgreSQL database owner must be a configured application role";
       }
       {
         assertion = !(builtins.elem "postgres" roleNames);
@@ -119,7 +146,7 @@ in {
 
     systemd.services.postgresql = {
       wantedBy = lib.mkForce [ ];
-      postStart = lib.mkAfter roleSetup;
+      postStart = lib.mkAfter (roleSetup + "\n" + databaseSetup);
       restartIfChanged = false;
       serviceConfig.TimeoutStartSec = 900;
       serviceConfig.TimeoutStopSec = 900;

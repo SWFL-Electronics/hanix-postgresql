@@ -25,6 +25,7 @@
                 allowedClients = [ "192.0.2.10/32" ];
                 listenAddresses = [ "127.0.0.1" "192.0.2.20" ];
                 roles = [ { name = "acceptance"; passwordFile = "/run/secrets/acceptance"; } ];
+                databases = [ { name = "acceptance"; owner = "acceptance"; } ];
               };
             };
           })
@@ -65,6 +66,7 @@
         test '${toString (builtins.length testSystem.config.systemd.services.postgresql.wantedBy)}' = 0
         test '${toString (builtins.length testSystem.config.systemd.targets.postgresql.wantedBy)}' = 0
         test '${toString (nixpkgs.lib.strings.hasInfix "CREATE ROLE acceptance LOGIN" testSystem.config.systemd.services.postgresql.postStart)}' = 1
+        test '${toString (nixpkgs.lib.strings.hasInfix "CREATE DATABASE acceptance OWNER acceptance" testSystem.config.systemd.services.postgresql.postStart)}' = 1
         test '${toString (nixpkgs.lib.strings.hasInfix "SET log_min_error_statement TO 'panic'" testSystem.config.systemd.services.postgresql.postStart)}' = 1
         test '${toString (nixpkgs.lib.strings.hasInfix "X-RestartIfChanged=false" testSystem.config.systemd.units."postgresql.service".text)}' = 1
         test '${testSystem.config.services.postgresql.dataDir}' = '${storagePath}/data'

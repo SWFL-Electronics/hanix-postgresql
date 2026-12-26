@@ -8,5 +8,7 @@ or a public route.
 
 The fleet supplies database role password files from SOPS. The app validates
 the generated hexadecimal secrets and applies them after PostgreSQL has
-created the declared roles. No credentials or database data belong in this
+created the declared roles. The fleet may declare databases with an owner
+from that role list; PostgreSQL creates each missing database and reconciles
+its owner on service start. No credentials or database data belong in this
 repository.
